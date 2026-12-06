@@ -1,7 +1,7 @@
 {
   "dependencies": {
     "@actions/github": "9.1.1",
-    "@octokit/graphql-schema": "15.26.1"
+    "@octokit/graphql-schema": "16.0.0"
   },
   "devDependencies": {
     "@proofdict/textlint-rule-proofdict": "3.1.2",
