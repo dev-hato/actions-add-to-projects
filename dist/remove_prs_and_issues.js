@@ -31,19 +31,12 @@ async function script(github) {
   const projectData = projectURL.match(
     /https:\/\/github.com\/orgs\/([^/]+)\/projects\/([^/]+)/
   );
-  if (projectData === null || projectData.length < 3) {
+  if (projectData === null) {
     throw new Error("PROJECT_URL format is invalid.");
   }
-  let itemCursor = void 0;
-  for (let i = 0; i < 3; i++) {
-    let itemNum = 10;
-    if (i === 0) {
-      itemNum = 50;
-    }
-    let afterQuery = "";
-    if (itemCursor !== void 0) {
-      afterQuery = `, after: "${itemCursor}"`;
-    }
+  let itemCursor;
+  for (const itemNum of [50, 10, 10]) {
+    const afterQuery = itemCursor === void 0 ? "" : `, after: "${itemCursor}"`;
     const getProjectV2ItemsQuery = `
         {
           organization(login: "${projectData[1]}") {
@@ -80,7 +73,7 @@ async function script(github) {
     } = await github.graphql(
       getProjectV2ItemsQuery
     );
-    if (projectV2 === void 0 || projectV2 === null) {
+    if (projectV2 == null) {
       throw new Error("projectV2 must set.");
     }
     const {
@@ -116,7 +109,7 @@ async function script(github) {
     if (!hasNextPage) {
       return;
     }
-    if (endCursor === void 0 || endCursor === null) {
+    if (endCursor == null) {
       throw new Error("endCursor must set.");
     }
     itemCursor = endCursor;

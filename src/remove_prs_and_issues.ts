@@ -12,24 +12,15 @@ export async function script(github: InstanceType<typeof GitHub>) {
     /https:\/\/github.com\/orgs\/([^/]+)\/projects\/([^/]+)/,
   );
 
-  if (projectData === null || projectData.length < 3) {
+  if (projectData === null) {
     throw new Error("PROJECT_URL format is invalid.");
   }
 
-  let itemCursor: string | undefined = undefined;
+  let itemCursor: string | undefined;
 
-  for (let i = 0; i < 3; i++) {
-    let itemNum = 10;
-
-    if (i === 0) {
-      itemNum = 50;
-    }
-
-    let afterQuery = "";
-
-    if (itemCursor !== undefined) {
-      afterQuery = `, after: "${itemCursor}"`;
-    }
+  for (const itemNum of [50, 10, 10]) {
+    const afterQuery =
+      itemCursor === undefined ? "" : `, after: "${itemCursor}"`;
 
     const getProjectV2ItemsQuery = `
         {
@@ -68,7 +59,7 @@ export async function script(github: InstanceType<typeof GitHub>) {
       getProjectV2ItemsQuery,
     );
 
-    if (projectV2 === undefined || projectV2 === null) {
+    if (projectV2 == null) {
       throw new Error("projectV2 must set.");
     }
 
@@ -115,7 +106,7 @@ export async function script(github: InstanceType<typeof GitHub>) {
       return;
     }
 
-    if (endCursor === undefined || endCursor === null) {
+    if (endCursor == null) {
       throw new Error("endCursor must set.");
     }
 
