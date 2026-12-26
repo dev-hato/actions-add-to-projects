@@ -12,24 +12,15 @@ export async function script(github: InstanceType<typeof GitHub>) {
     /https:\/\/github.com\/orgs\/([^/]+)\/projects\/([^/]+)/,
   );
 
-  if (projectData === null || projectData.length < 3) {
+  if (projectData === null) {
     throw new Error("PROJECT_URL format is invalid.");
   }
 
-  let itemCursor: string | undefined = undefined;
+  let itemCursor: string | undefined;
 
-  for (let i = 0; i < 3; i++) {
-    let itemNum = 10;
-
-    if (i === 0) {
-      itemNum = 50;
-    }
-
-    let afterQuery = "";
-
-    if (itemCursor !== undefined) {
-      afterQuery = `, after: "${itemCursor}"`;
-    }
+  for (const itemNum of [50, 10, 10]) {
+    const afterQuery =
+      itemCursor === undefined ? "" : `, after: "${itemCursor}"`;
 
     const getProjectV2ItemsQuery = `
         {
@@ -45,6 +36,7 @@ export async function script(github: InstanceType<typeof GitHub>) {
                 nodes {
                   id
                   content {
+                    __typename
                     ... on PullRequest {
                       url
                       closed
@@ -67,7 +59,7 @@ export async function script(github: InstanceType<typeof GitHub>) {
       getProjectV2ItemsQuery,
     );
 
-    if (projectV2 === undefined || projectV2 === null) {
+    if (projectV2 == null) {
       throw new Error("projectV2 must set.");
     }
 
@@ -77,29 +69,21 @@ export async function script(github: InstanceType<typeof GitHub>) {
       nodes,
     } = projectV2.items;
 
-    if (nodes === undefined || nodes === null || totalCount < 50000) {
+    if (totalCount < 50000) {
       return;
     }
 
-    for (const item of nodes) {
-      if (item === null) {
-        throw new Error("item must set.");
+    for (const item of nodes ?? []) {
+      if (!item?.content) {
+        continue;
       }
 
-      const content = item.content;
-
-      if (content === undefined || content === null) {
-        throw new Error("content must set.");
-      }
-
+      const { content } = item;
       if (
-        content.__typename !== "Issue" &&
-        content.__typename !== "PullRequest"
+        (content.__typename !== "Issue" &&
+          content.__typename !== "PullRequest") ||
+        !content.closed
       ) {
-        throw new Error(`content is invalid type ${content.__typename}.`);
-      }
-
-      if (!content.closed) {
         continue;
       }
 
@@ -122,7 +106,7 @@ export async function script(github: InstanceType<typeof GitHub>) {
       return;
     }
 
-    if (endCursor === undefined || endCursor === null) {
+    if (endCursor == null) {
       throw new Error("endCursor must set.");
     }
 
