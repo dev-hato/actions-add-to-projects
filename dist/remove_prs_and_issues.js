@@ -58,6 +58,7 @@ async function script(github) {
                 nodes {
                   id
                   content {
+                    __typename
                     ... on PullRequest {
                       url
                       closed

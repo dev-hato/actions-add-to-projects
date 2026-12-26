@@ -45,6 +45,7 @@ export async function script(github: InstanceType<typeof GitHub>) {
                 nodes {
                   id
                   content {
+                    __typename
                     ... on PullRequest {
                       url
                       closed
