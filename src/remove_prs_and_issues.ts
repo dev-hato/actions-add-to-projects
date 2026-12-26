@@ -78,29 +78,21 @@ export async function script(github: InstanceType<typeof GitHub>) {
       nodes,
     } = projectV2.items;
 
-    if (nodes === undefined || nodes === null || totalCount < 50000) {
+    if (totalCount < 50000) {
       return;
     }
 
-    for (const item of nodes) {
-      if (item === null) {
-        throw new Error("item must set.");
+    for (const item of nodes ?? []) {
+      if (!item?.content) {
+        continue;
       }
 
-      const content = item.content;
-
-      if (content === undefined || content === null) {
-        throw new Error("content must set.");
-      }
-
+      const { content } = item;
       if (
-        content.__typename !== "Issue" &&
-        content.__typename !== "PullRequest"
+        (content.__typename !== "Issue" &&
+          content.__typename !== "PullRequest") ||
+        !content.closed
       ) {
-        throw new Error(`content is invalid type ${content.__typename}.`);
-      }
-
-      if (!content.closed) {
         continue;
       }
 

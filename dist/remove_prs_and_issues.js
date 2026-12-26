@@ -88,21 +88,15 @@ async function script(github) {
       pageInfo: { hasNextPage, endCursor },
       nodes
     } = projectV2.items;
-    if (nodes === void 0 || nodes === null || totalCount < 5e4) {
+    if (totalCount < 5e4) {
       return;
     }
-    for (const item of nodes) {
-      if (item === null) {
-        throw new Error("item must set.");
+    for (const item of nodes ?? []) {
+      if (!item?.content) {
+        continue;
       }
-      const content = item.content;
-      if (content === void 0 || content === null) {
-        throw new Error("content must set.");
-      }
-      if (content.__typename !== "Issue" && content.__typename !== "PullRequest") {
-        throw new Error(`content is invalid type ${content.__typename}.`);
-      }
-      if (!content.closed) {
+      const { content } = item;
+      if (content.__typename !== "Issue" && content.__typename !== "PullRequest" || !content.closed) {
         continue;
       }
       const deleteItemFromProjectQuery = `
