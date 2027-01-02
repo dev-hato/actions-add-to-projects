@@ -74,7 +74,7 @@ export async function script(github: InstanceType<typeof GitHub>) {
     }
 
     for (const item of nodes ?? []) {
-      if (!item?.content) {
+      if (item?.content == null) {
         continue;
       }
 

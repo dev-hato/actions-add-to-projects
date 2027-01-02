@@ -85,7 +85,7 @@ async function script(github) {
       return;
     }
     for (const item of nodes ?? []) {
-      if (!item?.content) {
+      if (item?.content == null) {
         continue;
       }
       const { content } = item;

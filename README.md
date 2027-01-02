@@ -1,6 +1,6 @@
 # actions-add-to-projects
 
-ワークフローのきっかけになったIssueやPRを、組織のGitHub Projectsに追加します。
+IssueやPRを、組織のGitHub Projectsに追加します。
 
 ## 使い方
 
